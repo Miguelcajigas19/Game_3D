@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Juego 3D</title>
+    <link rel="stylesheet" href="Login.css">
+</head>
+<body>
+    <div class="login-container">
+        <!-- Fondo animado de partículas -->
+        <canvas id="particles"></canvas>
+        
+        <!-- Grid futurista -->
+        <div class="grid-overlay"></div>
+        
+        <div class="login-box">
+            <!-- Borde brillante animado -->
+            <div class="glow-border"></div>
+            
+            <div class="login-header">
+                <div class="logo-wrapper">
+                    <div class="logo-hexagon">
+                        <span class="logo-text">⚡</span>
+                    </div>
+                    <div class="logo-rings">
+                        <div class="ring ring-1"></div>
+                        <div class="ring ring-2"></div>
+                        <div class="ring ring-3"></div>
+                    </div>
+                </div>
+                <h1 class="glitch" data-text="GAME ACCESS">GAME ACCESS</h1>
+                <p class="subtitle">Sistema de autenticación v2.0</p>
+                <div class="status-bar">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Sistema online</span>
+                </div>
+            </div>
+            
+            <form onsubmit="handleLogin(event)" class="login-form">
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="label-icon">▶</span>
+                        <span>USUARIO</span>
+                    </label>
+                    <div class="input-wrapper">
+                        <input
+                            type="text"
+                            id="username"
+                            class="cyber-input"
+                            placeholder="Ingresa tu nombre"
+                            required
+                        />
+                        <div class="input-line"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="label-icon">▶</span>
+                        <span>CONTRASEÑA</span>
+                    </label>
+                    <div class="input-wrapper">
+                        <input
+                            type="password"
+                            id="password"
+                            class="cyber-input"
+                            placeholder="Ingresa tu clave"
+                            required
+                        />
+                        <div class="input-line"></div>
+                    </div>
+                </div>
+
+                <div id="message" class="message"></div>
+
+                <button type="submit" class="cyber-button">
+                    <span class="button-content">
+                        <span class="button-icon">►</span>
+                        <span class="button-text">INICIAR SESIÓN</span>
+                        <span class="button-icon">◄</span>
+                    </span>
+                    <div class="button-glow"></div>
+                </button>
+
+                <div class="options-grid">
+                    <a href="#forgot" class="option-link">
+                        <span class="link-dot">●</span>
+                        Recuperar acceso
+                    </a>
+                    <a href="#register" class="option-link">
+                        <span class="link-dot">●</span>
+                        Registro nuevo
+                    </a>
+                </div>
+            </form>
+
+            <div class="login-footer">
+                <div class="footer-line"></div>
+                <div class="footer-info">
+                    <span class="footer-code">[CODE: #3D-GAME]</span>
+                    <span class="footer-separator">|</span>
+                    <span class="footer-version">BUILD 2025.11</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Efectos de esquinas -->
+        <div class="corner corner-tl"></div>
+        <div class="corner corner-tr"></div>
+        <div class="corner corner-bl"></div>
+        <div class="corner corner-br"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3001/api';
+
+        // Canvas de partículas
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        const particleCount = 100;
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.fillStyle = 'rgba(0, 255, 255, 0.5)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+
+            // Líneas de conexión
+            particles.forEach((p1, i) => {
+                particles.slice(i + 1).forEach(p2 => {
+                    const dx = p1.x - p2.x;
+                    const dy = p1.y - p2.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < 150) {
+                        ctx.strokeStyle = `rgba(0, 255, 255, ${0.2 * (1 - dist / 150)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.beginPath();
+                        ctx.moveTo(p1.x, p1.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.stroke();
+                    }
+                });
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Mostrar mensaje
+        function showMessage(text, type = 'success') {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = text;
+            messageEl.className = `message ${type} show`;
+        }
+
+        function hideMessage() {
+            document.getElementById('message').classList.remove('show');
+        }
+
+        function setLoading(show) {
+            const button = document.querySelector('.cyber-button');
+            button.disabled = show;
+            if (show) {
+                button.classList.add('loading');
+            } else {
+                button.classList.remove('loading');
+            }
+        }
+
+        function saveAuth(data) {
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('userName', data.name);
+            localStorage.setItem('userId', data._id);
+            localStorage.setItem('highestScore', data.highestScore || 0);
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            hideMessage();
+            setLoading(true);
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    saveAuth(data.data);
+                    showMessage('✓ Acceso concedido. Iniciando sistema...', 'success');
+                    
+                    setTimeout(() => {
+                        window.location.href = './index.html';
+                    }, 1500);
+                } else {
+                    showMessage('✗ ' + (data.message || 'Acceso denegado'), 'error');
+                }
+            } catch (error) {
+                showMessage('✗ Error de conexión con el servidor', 'error');
+                console.error('Error:', error);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        window.onload = () => {
+            const token = localStorage.getItem('token');
+            const userName = localStorage.getItem('userName');
+            
+            if (token && userName) {
+                showMessage(`✓ Sesión activa: ${userName}. Redirigiendo...`, 'success');
+                setTimeout(() => {
+                    window.location.href = './index.html';
+                }, 2000);
+            }
+        };
+    </script>
+</body>
+</html>
